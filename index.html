@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Boda - 07.09.26</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body, html {
+            height: 100%;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/svg" width="80" height="80" viewBox="0 0 80 80"><g fill="%23111111" fill-opacity="0.3"><path d="M0 0h80v80H0V0zm20 20h40v40H20V20z"/></g></svg>');
+        }
+
+        /* --- EFECTO DE APERTURA DE PUERTAS DE GALA --- */
+        #gate-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 2000;
+            display: flex;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .gate {
+            width: 50%;
+            height: 100%;
+            background: #0a0a0a;
+            background-image: radial-gradient(circle at center, #151515 0%, #050505 100%);
+            position: relative;
+            transition: transform 1.5s cubic-bezier(0.7, 0, 0.3, 1);
+            display: flex;
+            align-items: center;
+        }
+
+        .gate-left {
+            border-right: 1px solid rgba(191, 149, 63, 0.5);
+            justify-content: flex-end;
+            transform: translateX(0);
+        }
+
+        .gate-right {
+            border-left: 1px solid rgba(191, 149, 63, 0.5);
+            justify-content: flex-start;
+            transform: translateX(0);
+        }
+
+        #gate-container.open .gate-left { transform: translateX(-100%); }
+        #gate-container.open .gate-right { transform: translateX(100%); }
+
+        /* Sello Central (Monograma) */
+        .monogram {
+            width: 120px;
+            height: 120px;
+            background: #000;
+            border: 2px solid #BF953F;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 2010;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s, transform 0.5s;
+            box-shadow: 0 0 30px rgba(191, 149, 63, 0.4);
+        }
+
+        .monogram span {
+            font-family: 'Cinzel', serif;
+            font-size: 40px;
+            background: linear-gradient(to right, #BF953F, #FCF6BA, #AA771C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 15%;
+            width: 100%;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 5px;
+            font-size: 0.8rem;
+            color: #BF953F;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        /* --- DISEÑO INTERIOR --- */
+        .gold-text {
+            background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+        }
+
+        .gold-border {
+            border: 2px solid;
+            border-image: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C) 1;
+        }
+
+        #main-content {
+            opacity: 0;
+            visibility: hidden;
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            text-align: center;
+            transition: opacity 2s ease;
+        }
+
+        body.unlocked #main-content {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .decor-line {
+            width: 60%; height: 2px; margin: 40px auto;
+            background: linear-gradient(to right, transparent, #BF953F, #FCF6BA, #BF953F, transparent);
+        }
+
+        .frase { 
+            font-size: 1.8rem; font-family: 'Cinzel', serif; 
+            margin: 60px 0; line-height: 1.6; font-style: italic;
+        }
+
+        .section {
+            padding: 50px 30px; margin-bottom: 60px;
+            background: rgba(255,255,255,0.03);
+            box-shadow: 0 0 30px rgba(191, 149, 63, 0.15);
+            position: relative;
+        }
+        .section::before {
+            content: ''; position: absolute; top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border: 1px solid rgba(191,149,63,0.3); pointer-events: none;
+        }
+
+        .section h2 { font-size: 2.5rem; margin-bottom: 30px; letter-spacing: 2px;}
+
+        .countdown { display: flex; justify-content: center; gap: 12px; margin-top: 30px; flex-wrap: wrap;}
+        .cd-box {
+            padding: 20px 15px; min-width: 80px;
+            background: rgba(0,0,0,0.6);
+            border: 2px solid rgba(191,149,63,0.5);
+        }
+        .cd-box span { display: block; font-size: 2.5rem; font-family: 'Cinzel', serif; color: #FCF6BA; }
+        .cd-box small { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.5px; color: #fff; }
+
+        .btn {
+            display: inline-block; padding: 18px 45px; margin-top: 30px;
+            font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 3px; text-decoration: none;
+            cursor: pointer; transition: 0.4s;
+            border-radius: 3px;
+        }
+        .btn-outline { border: 2px solid; color: white; border-image: linear-gradient(to right, #BF953F, #FCF6BA) 1; background: transparent; }
+        .btn-outline:hover { background: linear-gradient(to right, #BF953F, #FCF6BA); color: black; }
+        
+        .btn-solid { background: linear-gradient(to right, #BF953F, #FCF6BA); color: #000; border: none; }
+        .btn-solid:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(191,149,63,0.5); }
+
+        .address { font-size: 1.1rem; color: #bbb; margin-bottom: 40px; letter-spacing: 1px; line-height: 1.6; }
+
+        #confirm-msg {
+            display: none; margin-top: 30px; padding: 25px;
+            background: rgba(0,0,0,0.9); border: 2px dashed #BF953F;
+            font-weight: 600; font-size: 1.2rem; color: #FCF6BA;
+        }
+
+    </style>
+</head>
+<body id="body">
+
+<audio id="musica" loop>
+    <source src="cancion.mp3" type="audio/mpeg">
+</audio>
+
+<div id="gate-container" onclick="unlock()">
+    <div class="gate gate-left">
+        <div class="monogram" style="right: -60px;"><span>&</span></div>
+    </div>
+    <div class="gate gate-right"></div>
+    <div class="instruction">Toque para entrar</div>
+</div>
+
+<div id="main-content">
+    <h1 class="gold-text" style="font-size: 4rem; margin-bottom: 10px;">Nuestra Boda</h1>
+    <p style="letter-spacing: 10px; font-size: 1.4rem; color: #D4AF37;">07 . 09 . 2026</p>
+    
+    <div class="decor-line"></div>
+
+    <div class="frase gold-text">
+        “Con fe en Dios y amor en el corazón, comenzamos este para siempre.”
+    </div>
+
+    <div class="section gold-border">
+        <h2 class="gold-text">Faltan</h2>
+        <div class="countdown">
+            <div class="cd-box gold-border"><span id="days">00</span><small>Días</small></div>
+            <div class="cd-box gold-border"><span id="hours">00</span><small>Hrs</small></div>
+            <div class="cd-box gold-border"><span id="minutes">00</span><small>Min</small></div>
+            <div class="cd-box gold-border"><span id="seconds">00</span><small>Seg</small></div>
+        </div>
+    </div>
+
+    <div class="section gold-border">
+        <h2 class="gold-text">Celebración</h2>
+        <p style="font-size: 1.6rem; font-weight: 600; font-family: 'Cinzel', serif;" class="gold-text">
+            Lunes 07 de Septiembre<br>3:00 PM
+        </p>
+        <div class="decor-line" style="width: 40%; margin: 30px auto;"></div>
+        <div class="address">
+            CAM DE HUMANES A TORREJON DE VELASCO, 12<br>
+            28991 TORREJON DE LA CALZADA, MADRID
+        </div>
+        <a href="https://maps.app.goo.gl/TasvR4n5H1ajn3pE8?g_st=iw" target="_blank" class="btn btn-outline">Cómo llegar</a>
+    </div>
+
+    <div class="section gold-border">
+        <h2 class="gold-text">La Fiesta</h2>
+        <p style="font-size: 1.2rem; line-height: 1.8; color: #eee; margin-bottom: 20px;">
+            Después de nuestro primer brindis, queremos celebrar este día tan especial por todo lo alto. Prepárate para disfrutar de la buena música, la barra libre, un ambiente increíble y muchas ganas de bailar hasta que el cuerpo aguante. ¡La fiesta está garantizada y no te la puedes perder!
+        </p>
+    </div>
+
+    <div class="section gold-border">
+        <h2 class="gold-text">Regalos</h2>
+        <p style="font-size: 1.2rem; line-height: 1.8; color: #eee; margin-bottom: 30px;">
+            Nuestro mayor regalo es compartir este día con vosotros. Pero si deseáis hacernos un obsequio para nuestra nueva etapa, podéis hacerlo en:
+        </p>
+        <div class="btn btn-solid" style="pointer-events: none; padding: 18px 60px;">EFECTIVO</div>
+    </div>
+
+    <div class="section gold-border" style="background: rgba(191, 149, 63, 0.08);">
+        <h2 class="gold-text">Asistencia</h2>
+        <p style="font-size: 1.2rem; line-height: 1.8; color: #eee;">Por favor, confírmanos tu asistencia para organizar cada detalle de este gran día.</p>
+        <button class="btn btn-solid" onclick="confirmar()">Confirmar Asistencia</button>
+        <div id="confirm-msg">
+            <p>Antes pone bizum (664586527) con 50€ por el cubierto y así contar con tu presencia.</p>
+        </div>
+    </div>
+
+    <div class="decor-line"></div>
+    <p class="gold-text" style="font-size: 1.8rem; margin-top: 50px; font-family: 'Cinzel', serif;">¡Os esperamos!</p>
+</div>
+
+<script>
+    function unlock() {
+        const gate = document.getElementById('gate-container');
+        const audio = document.getElementById('musica');
+        const body = document.getElementById('body');
+
+        audio.play().catch(e => console.log("Audio play error:", e));
+
+        gate.classList.add('open');
+        body.classList.add('unlocked');
+        body.style.overflow = "auto";
+
+        setTimeout(() => {
+            gate.style.display = 'none';
+        }, 1600);
+    }
+
+    function confirmar() {
+        const msg = document.getElementById('confirm-msg');
+        msg.style.display = 'block';
+        alert("Antes pone bizum (664586527) con 50€ por el cubierto y así contar con tu presencia.");
+    }
+
+    const target = new Date("Sep 7, 2026 15:00:00").getTime();
+    setInterval(function() {
+        const now = new Date().getTime();
+        const diff = target - now;
+        if (diff < 0) return;
+
+        document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+        document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+        document.getElementById("minutes").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+        document.getElementById("seconds").innerText = Math.floor((diff % (1000 * 60)) / 1000).toString().padStart(2, '0');
+    }, 1000);
+</script>
+
+</body>
+</html>
